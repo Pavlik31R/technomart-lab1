@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Автори - Книжковий магазин{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>👥 Автори</h1>
+        <p class="subtitle">Статистика по {{ authors|length }} авторам</p>
+    </div>
+</div>
+
+<div class="table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Автор</th>
+                <th>Країна</th>
+                <th>Книг</th>
+                <th>Середня ціна</th>
+                <th>Діапазон цін</th>
+                <th>Роки публікацій</th>
+                <th>Продано</th>
+                <th>Дохід</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for author in authors %}
+            <tr>
+                <td>{{ author.author_id }}</td>
+                <td>
+                    <strong>{{ author.author_name }}</strong>
+                    {% if author.birth_date %}
+                    <br><small class="text-muted">{{ author.birth_date.strftime('%d.%m.%Y') }}</small>
+                    {% endif %}
+                </td>
+                <td>{{ author.country }}</td>
+                <td>
+                    <span class="badge badge-blue">{{ author.total_books }}</span>
+                </td>
+                <td>{{ "%.2f"|format(author.avg_book_price) }} грн</td>
+                <td>
+                    <small>{{ "%.2f"|format(author.min_book_price) }} - {{ "%.2f"|format(author.max_book_price) }} грн</small>
+                </td>
+                <td>
+                    {% if author.first_publication_year %}
+                    {{ author.first_publication_year }} - {{ author.last_publication_year }}
+                    {% else %}
+                    <span class="text-muted">-</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if author.total_books_sold > 0 %}
+                    <span class="badge badge-green">{{ author.total_books_sold }} шт</span>
+                    {% else %}
+                    <span class="text-muted">-</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if author.total_revenue > 0 %}
+                    <strong>{{ "%.2f"|format(author.total_revenue) }} грн</strong>
+                    {% else %}
+                    <span class="text-muted">0.00 грн</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="9" class="text-center text-muted">
+                    <p>📭 Авторів поки немає</p>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Топ автори -->
+<div class="section">
+    <h2>🏆 Топ-5 авторів за продажами</h2>
+    <div class="cards-grid">
+        {% for author in authors[:5] %}
+        <div class="stat-card {% if loop.index == 1 %}gold{% elif loop.index == 2 %}silver{% elif loop.index == 3 %}bronze{% else %}blue{% endif %}">
+            <div class="rank-badge">{{ loop.index }}</div>
+            <h3>{{ author.author_name }}</h3>
+            <div class="stat-details">
+                <div class="stat-item">
+                    <span class="label">Книг:</span>
+                    <span class="value">{{ author.total_books }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="label">Продано:</span>
+                    <span class="value">{{ author.total_books_sold }} шт</span>
+                </div>
+                <div class="stat-item">
+                    <span class="label">Дохід:</span>
+                    <span class="value">{{ "%.2f"|format(author.total_revenue) }} грн</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

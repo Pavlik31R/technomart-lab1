@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Книги - Книжковий магазин{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>📖 Каталог книг</h1>
+        <p class="subtitle">Всього книг: {{ books|length }}</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('search_books') }}" class="btn btn-secondary">🔍 Пошук</a>
+        <a href="{{ url_for('add_book') }}" class="btn btn-primary">➕ Додати книгу</a>
+    </div>
+</div>
+
+<div class="table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Назва</th>
+                <th>Автор</th>
+                <th>Видавництво</th>
+                <th>Категорія</th>
+                <th>Рік</th>
+                <th>Сторінок</th>
+                <th>Ціна</th>
+                <th>Дії</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for book in books %}
+            <tr>
+                <td>{{ book.book_id }}</td>
+                <td>
+                    <strong>{{ book.title }}</strong>
+                    {% if book.description %}
+                    <br><small class="text-muted">{{ book.description[:80] }}...</small>
+                    {% endif %}
+                </td>
+                <td>
+                    {{ book.author_name }}
+                    <br><small class="text-muted">{{ book.author_country }}</small>
+                </td>
+                <td>{{ book.publisher_name }}</td>
+                <td><span class="badge badge-blue">{{ book.category_name }}</span></td>
+                <td>{{ book.publication_year }}</td>
+                <td>{{ book.pages }}</td>
+                <td><strong>{{ "%.2f"|format(book.price) }} грн</strong></td>
+                <td class="actions">
+                    <a href="{{ url_for('edit_book', book_id=book.book_id) }}" 
+                       class="btn btn-small btn-edit" title="Редагувати">✏️</a>
+                    <a href="{{ url_for('delete_book', book_id=book.book_id) }}" 
+                       class="btn btn-small btn-delete" 
+                       title="Видалити"
+                       onclick="return confirm('Ви впевнені, що хочете видалити книгу «{{ book.title }}»?')">🗑️</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="9" class="text-center text-muted">
+                    <p>📭 Книг поки немає</p>
+                    <a href="{{ url_for('add_book') }}" class="btn btn-primary">Додати першу книгу</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

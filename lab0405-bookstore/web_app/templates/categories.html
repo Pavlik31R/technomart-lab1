@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Категорії - Книжковий магазин{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>📂 Категорії книг</h1>
+        <p class="subtitle">Статистика по {{ categories|length }} категоріям</p>
+    </div>
+</div>
+
+<div class="cards-grid">
+    {% for category in categories %}
+    <div class="category-card-large">
+        <div class="category-header">
+            <h3>{{ category.category_name }}</h3>
+            {% if category.description %}
+            <p class="category-description">{{ category.description }}</p>
+            {% endif %}
+        </div>
+        
+        <div class="category-stats-grid">
+            <div class="stat-box">
+                <div class="stat-icon">📚</div>
+                <div class="stat-info">
+                    <div class="stat-label">Книг</div>
+                    <div class="stat-number">{{ category.total_books }}</div>
+                </div>
+            </div>
+            
+            <div class="stat-box">
+                <div class="stat-icon">💰</div>
+                <div class="stat-info">
+                    <div class="stat-label">Сер. ціна</div>
+                    <div class="stat-number">{{ "%.0f"|format(category.avg_price) }} грн</div>
+                </div>
+            </div>
+            
+            <div class="stat-box">
+                <div class="stat-icon">📖</div>
+                <div class="stat-info">
+                    <div class="stat-label">Продано</div>
+                    <div class="stat-number">{{ category.total_sold }}</div>
+                </div>
+            </div>
+            
+            <div class="stat-box">
+                <div class="stat-icon">💵</div>
+                <div class="stat-info">
+                    <div class="stat-label">Дохід</div>
+                    <div class="stat-number">{{ "%.0f"|format(category.total_revenue) }} грн</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="category-footer">
+            <span class="badge badge-secondary">{{ category.unique_authors }} авторів</span>
+            <span class="badge badge-secondary">{{ category.unique_publishers }} видавництв</span>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="section">
+    <h2>📊 Детальна таблиця</h2>
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Категорія</th>
+                    <th>Книг</th>
+                    <th>Автори</th>
+                    <th>Видавництва</th>
+                    <th>Сер. ціна</th>
+                    <th>Продано</th>
+                    <th>Дохід</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for category in categories %}
+                <tr>
+                    <td><strong>{{ category.category_name }}</strong></td>
+                    <td>{{ category.total_books }}</td>
+                    <td>{{ category.unique_authors }}</td>
+                    <td>{{ category.unique_publishers }}</td>
+                    <td>{{ "%.2f"|format(category.avg_price) }} грн</td>
+                    <td>{{ category.total_sold }} шт</td>
+                    <td><strong>{{ "%.2f"|format(category.total_revenue) }} грн</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

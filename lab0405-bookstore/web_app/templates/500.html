@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Внутрішня помилка сервера - 500{% endblock %}
+
+{% block content %}
+<div class="error-page">
+    <div class="error-content">
+        <div class="error-code">500</div>
+        <div class="error-icon">💥</div>
+        <h1>Внутрішня помилка сервера</h1>
+        <p>Вибачте, щось пішло не так. Наші розробники вже працюють над виправленням.</p>
+        <div class="error-actions">
+            <a href="{{ url_for('index') }}" class="btn btn-primary">🏠 На головну</a>
+            <button onclick="location.reload()" class="btn btn-secondary">🔄 Оновити сторінку</button>
+        </div>
+    </div>
+</div>
+{% endblock %}

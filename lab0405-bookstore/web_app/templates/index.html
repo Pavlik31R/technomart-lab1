@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Головна - Книжковий магазин{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🏪 Книжковий магазин</h1>
+    <p class="subtitle">Система управління книгами та замовленнями</p>
+</div>
+
+<!-- Статистичні картки -->
+<div class="stats-grid">
+    <div class="stat-card blue">
+        <div class="stat-icon">📚</div>
+        <div class="stat-content">
+            <h3>{{ stats.total_books }}</h3>
+            <p>Книг у каталозі</p>
+        </div>
+    </div>
+    
+    <div class="stat-card green">
+        <div class="stat-icon">📋</div>
+        <div class="stat-content">
+            <h3>{{ stats.total_orders }}</h3>
+            <p>Всього замовлень</p>
+        </div>
+    </div>
+    
+    <div class="stat-card orange">
+        <div class="stat-icon">✅</div>
+        <div class="stat-content">
+            <h3>{{ stats.completed_orders }}</h3>
+            <p>Виконано</p>
+        </div>
+    </div>
+    
+    <div class="stat-card purple">
+        <div class="stat-icon">💰</div>
+        <div class="stat-content">
+            <h3>{{ "%.2f"|format(stats.total_revenue) }} грн</h3>
+            <p>Загальний дохід</p>
+        </div>
+    </div>
+</div>
+
+<!-- Популярні книги -->
+<div class="section">
+    <div class="section-header">
+        <h2>🏆 Популярні книги</h2>
+        <a href="{{ url_for('books') }}" class="btn btn-primary">Всі книги →</a>
+    </div>
+    
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Назва</th>
+                    <th>Автор</th>
+                    <th>Ціна</th>
+                    <th>Продано</th>
+                    <th>Дохід</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in popular_books %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ book.title }}</td>
+                    <td>{{ book.author_name }}</td>
+                    <td>{{ "%.2f"|format(book.price) }} грн</td>
+                    <td>{{ book.total_quantity_sold }} шт</td>
+                    <td>{{ "%.2f"|format(book.total_revenue) }} грн</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Категорії -->
+<div class="section">
+    <div class="section-header">
+        <h2>📂 Топ категорії</h2>
+        <a href="{{ url_for('categories') }}" class="btn btn-primary">Всі категорії →</a>
+    </div>
+    
+    <div class="cards-grid">
+        {% for cat in category_stats %}
+        <div class="category-card">
+            <h3>{{ cat.category_name }}</h3>
+            <div class="category-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Книг:</span>
+                    <span class="stat-value">{{ cat.total_books }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Сер. ціна:</span>
+                    <span class="stat-value">{{ "%.2f"|format(cat.avg_price) }} грн</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Дохід:</span>
+                    <span class="stat-value">{{ "%.2f"|format(cat.total_revenue) }} грн</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Дохід по місяцях -->
+<div class="section">
+    <div class="section-header">
+        <h2>📈 Дохід по місяцях</h2>
+        <a href="{{ url_for('statistics') }}" class="btn btn-primary">Детальна статистика →</a>
+    </div>
+    
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Місяць</th>
+                    <th>Замовлень</th>
+                    <th>Клієнтів</th>
+                    <th>Дохід</th>
+                    <th>Сер. чек</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rev in monthly_revenue %}
+                <tr>
+                    <td>{{ rev.month }}</td>
+                    <td>{{ rev.total_orders }}</td>
+                    <td>{{ rev.unique_customers }}</td>
+                    <td>{{ "%.2f"|format(rev.total_revenue) }} грн</td>
+                    <td>{{ "%.2f"|format(rev.avg_order_value) }} грн</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Швидкі дії -->
+<div class="quick-actions">
+    <h2>⚡ Швидкі дії</h2>
+    <div class="actions-grid">
+        <a href="{{ url_for('add_book') }}" class="action-card blue">
+            <div class="action-icon">➕</div>
+            <h3>Додати книгу</h3>
+        </a>
+        <a href="{{ url_for('create_order') }}" class="action-card green">
+            <div class="action-icon">🛒</div>
+            <h3>Створити замовлення</h3>
+        </a>
+        <a href="{{ url_for('search_books') }}" class="action-card orange">
+            <div class="action-icon">🔍</div>
+            <h3>Пошук книг</h3>
+        </a>
+        <a href="{{ url_for('statistics') }}" class="action-card purple">
+            <div class="action-icon">📊</div>
+            <h3>Статистика</h3>
+        </a>
+    </div>
+</div>
+{% endblock %}

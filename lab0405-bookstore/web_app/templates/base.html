@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Книжковий магазин{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="nav-logo">📚 Книжковий магазин</a>
+            <ul class="nav-menu">
+                <li><a href="{{ url_for('index') }}" class="nav-link">🏠 Головна</a></li>
+                <li><a href="{{ url_for('books') }}" class="nav-link">📖 Книги</a></li>
+                <li><a href="{{ url_for('authors') }}" class="nav-link">👥 Автори</a></li>
+                <li><a href="{{ url_for('categories') }}" class="nav-link">📂 Категорії</a></li>
+                <li><a href="{{ url_for('customers') }}" class="nav-link">👤 Клієнти</a></li>
+                <li><a href="{{ url_for('orders') }}" class="nav-link">📋 Замовлення</a></li>
+                <li><a href="{{ url_for('statistics') }}" class="nav-link">📊 Статистика</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="alerts-container">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                            <button class="close-btn" onclick="this.parentElement.remove()">×</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <p>&copy; 2024 Книжковий магазин. Лабораторна робота №4</p>
+            <p>Система управління книжковим магазином</p>
+        </div>
+    </footer>
+
+    <script>
+        // Автоматичне закриття alert через 5 секунд
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(alert => {
+                alert.style.animation = 'slideOut 0.3s ease-out';
+                setTimeout(() => alert.remove(), 300);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

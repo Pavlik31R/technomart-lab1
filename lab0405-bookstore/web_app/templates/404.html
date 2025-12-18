@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Сторінку не знайдено - 404{% endblock %}
+
+{% block content %}
+<div class="error-page">
+    <div class="error-content">
+        <div class="error-code">404</div>
+        <div class="error-icon">📚❓</div>
+        <h1>Сторінку не знайдено</h1>
+        <p>На жаль, сторінка, яку ви шукаєте, не існує або була переміщена.</p>
+        <div class="error-actions">
+            <a href="{{ url_for('index') }}" class="btn btn-primary">🏠 На головну</a>
+            <a href="{{ url_for('books') }}" class="btn btn-secondary">📖 До каталогу книг</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

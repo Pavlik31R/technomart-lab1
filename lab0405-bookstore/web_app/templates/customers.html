@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Клієнти - Книжковий магазин{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>👤 Клієнти</h1>
+        <p class="subtitle">Всього клієнтів: {{ customers|length }}</p>
+    </div>
+</div>
+
+<div class="table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Клієнт</th>
+                <th>Контакти</th>
+                <th>Замовлень</th>
+                <th>Виконано</th>
+                <th>Витрачено</th>
+                <th>Сер. чек</th>
+                <th>Книг куплено</th>
+                <th>Останнє замовлення</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for customer in customers %}
+            <tr>
+                <td>{{ customer.customer_id }}</td>
+                <td>
+                    <strong>{{ customer.customer_name }}</strong>
+                </td>
+                <td>
+                    <small>{{ customer.email }}</small>
+                    {% if customer.phone %}
+                    <br><small class="text-muted">{{ customer.phone }}</small>
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="badge {% if customer.total_orders > 5 %}badge-green{% else %}badge-blue{% endif %}">
+                        {{ customer.total_orders }}
+                    </span>
+                </td>
+                <td>{{ customer.completed_orders }}</td>
+                <td>
+                    <strong>{{ "%.2f"|format(customer.total_spent) }} грн</strong>
+                </td>
+                <td>{{ "%.2f"|format(customer.avg_order_value) }} грн</td>
+                <td>
+                    {{ customer.total_books_quantity }} шт
+                    <br><small class="text-muted">({{ customer.unique_books_bought }} унік.)</small>
+                </td>
+                <td>
+                    {% if customer.last_order_date %}
+                    {{ customer.last_order_date.strftime('%d.%m.%Y') }}
+                    <br><small class="text-muted">{{ customer.days_since_last_order }} днів тому</small>
+                    {% else %}
+                    <span class="text-muted">Немає замовлень</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="9" class="text-center text-muted">
+                    <p>📭 Клієнтів поки немає</p>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Топ клієнти -->
+<div class="section">
+    <h2>🏆 Топ-5 клієнтів</h2>
+    <div class="cards-grid">
+        {% for customer in customers[:5] %}
+        <div class="stat-card {% if loop.index == 1 %}gold{% elif loop.index == 2 %}silver{% elif loop.index == 3 %}bronze{% else %}blue{% endif %}">
+            <div class="rank-badge">{{ loop.index }}</div>
+            <h3>{{ customer.customer_name }}</h3>
+            <div class="stat-details">
+                <div class="stat-item">
+                    <span class="label">Замовлень:</span>
+                    <span class="value">{{ customer.total_orders }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="label">Книг:</span>
+                    <span class="value">{{ customer.total_books_quantity }} шт</span>
+                </div>
+                <div class="stat-item">
+                    <span class="label">Витрачено:</span>
+                    <span class="value">{{ "%.2f"|format(customer.total_spent) }} грн</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

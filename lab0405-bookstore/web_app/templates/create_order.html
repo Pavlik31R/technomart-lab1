@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Створити замовлення - Книжковий магазин{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>➕ Створити замовлення</h1>
+    <a href="{{ url_for('orders') }}" class="btn btn-secondary">← Назад до замовлень</a>
+</div>
+
+<div class="form-container">
+    <form method="POST" class="form" id="orderForm">
+        <div class="form-group">
+            <label for="customer_id">Клієнт *</label>
+            <select id="customer_id" name="customer_id" required>
+                <option value="">Оберіть клієнта</option>
+                {% for customer in customers %}
+                <option value="{{ customer.customer_id }}">
+                    {{ customer.first_name }} {{ customer.last_name }} ({{ customer.email }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="section">
+            <h3>📚 Книги в замовленні</h3>
+            <div id="booksContainer">
+                <!-- Тут будуть додаватися книги -->
+            </div>
+            
+            <button type="button" class="btn btn-secondary" onclick="addBookRow()">
+                ➕ Додати книгу
+            </button>
+        </div>
+
+        <div class="order-summary">
+            <h3>💰 Підсумок замовлення</h3>
+            <div class="summary-content">
+                <div class="summary-item">
+                    <span>Позицій:</span>
+                    <strong id="totalItems">0</strong>
+                </div>
+                <div class="summary-item">
+                    <span>Загальна кількість книг:</span>
+                    <strong id="totalQuantity">0</strong>
+                </div>
+                <div class="summary-item total">
+                    <span>Загальна сума:</span>
+                    <strong id="totalAmount">0.00 грн</strong>
+                </div>
+            </div>
+        </div>
+
+        <input type="hidden" name="books_data" id="books_data">
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary" onclick="return submitOrder()">
+                ✅ Створити замовлення
+            </button>
+            <a href="{{ url_for('orders') }}" class="btn btn-secondary">❌ Скасувати</a>
+        </div>
+    </form>
+</div>
+
+<script>
+const books = {{ books|tojson }};
+let bookRows = 0;
+
+function addBookRow() {
+    bookRows++;
+    const container = document.getElementById('booksContainer');
+    
+    const row = document.createElement('div');
+    row.className = 'book-row';
+    row.id = 'bookRow' + bookRows;
+    
+    row.innerHTML = `
+        <div class="form-row">
+            <div class="form-group flex-2">
+                <label>Книга</label>
+                <select class="book-select" onchange="updatePrice(${bookRows})">
+                    <option value="">Оберіть книгу</option>
+                    ${books.map(book => `
+                        <option value="${book.book_id}" data-price="${book.price}">
+                            ${book.title} - ${book.author_name} (${book.price} грн)
+                        </option>
+                    `).join('')}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Кількість</label>
+                <input type="number" class="quantity-input" min="1" value="1" 
+                       onchange="calculateTotal()">
+            </div>
+            
+            <div class="form-group">
+                <label>Ціна</label>
+                <input type="text" class="price-display" readonly value="0.00 грн">
+            </div>
+            
+            <div class="form-group" style="padding-top: 30px;">
+                <button type="button" class="btn btn-small btn-delete" 
+                        onclick="removeBookRow(${bookRows})">🗑️</button>
+            </div>
+        </div>
+    `;
+    
+    container.appendChild(row);
+}
+
+function removeBookRow(rowId) {
+    const row = document.getElementById('bookRow' + rowId);
+    if (row) {
+        row.remove();
+        calculateTotal();
+    }
+}
+
+function updatePrice(rowId) {
+    const row = document.getElementById('bookRow' + rowId);
+    const select = row.querySelector('.book-select');
+    const priceDisplay = row.querySelector('.price-display');
+    
+    const selectedOption = select.options[select.selectedIndex];
+    const price = selectedOption.getAttribute('data-price') || 0;
+    
+    priceDisplay.value = parseFloat(price).toFixed(2) + ' грн';
+    calculateTotal();
+}
+
+function calculateTotal() {
+    let totalItems = 0;
+    let totalQuantity = 0;
+    let totalAmount = 0;
+    
+    const rows = document.querySelectorAll('.book-row');
+    rows.forEach(row => {
+        const select = row.querySelector('.book-select');
+        const quantity = parseInt(row.querySelector('.quantity-input').value) || 0;
+        
+        if (select.value && quantity > 0) {
+            totalItems++;
+            totalQuantity += quantity;
+            
+            const selectedOption = select.options[select.selectedIndex];
+            const price = parseFloat(selectedOption.getAttribute('data-price')) || 0;
+            totalAmount += price * quantity;
+        }
+    });
+    
+    document.getElementById('totalItems').textContent = totalItems;
+    document.getElementById('totalQuantity').textContent = totalQuantity;
+    document.getElementById('totalAmount').textContent = totalAmount.toFixed(2) + ' грн';
+}
+
+function submitOrder() {
+    const rows = document.querySelectorAll('.book-row');
+    const booksData = [];
+    
+    rows.forEach(row => {
+        const select = row.querySelector('.book-select');
+        const quantity = parseInt(row.querySelector('.quantity-input').value) || 0;
+        
+        if (select.value && quantity > 0) {
+            booksData.push({
+                book_id: parseInt(select.value),
+                quantity: quantity
+            });
+        }
+    });
+    
+    if (booksData.length === 0) {
+        alert('Додайте хоча б одну книгу до замовлення!');
+        return false;
+    }
+    
+    document.getElementById('books_data').value = JSON.stringify(booksData);
+    return true;
+}
+
+// Додати першу книгу при завантаженні
+addBookRow();
+</script>
+{% endblock %}

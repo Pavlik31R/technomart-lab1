@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Редагувати книгу - Книжковий магазин{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>✏️ Редагувати книгу</h1>
+    <a href="{{ url_for('books') }}" class="btn btn-secondary">← Назад до списку</a>
+</div>
+
+<div class="form-container">
+    <div class="info-box">
+        <strong>📖 {{ book.title }}</strong><br>
+        <small>Автор: {{ book.author_name }} | ISBN: {{ book.isbn }}</small>
+    </div>
+
+    <form method="POST" class="form">
+        <div class="form-group">
+            <label for="title">Назва книги *</label>
+            <input type="text" id="title" name="title" required 
+                   value="{{ book.title }}"
+                   placeholder="Введіть назву книги">
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="pages">Кількість сторінок *</label>
+                <input type="number" id="pages" name="pages" required 
+                       min="1" max="10000"
+                       value="{{ book.pages }}"
+                       placeholder="Наприклад: 350">
+            </div>
+
+            <div class="form-group">
+                <label for="price">Ціна (грн) *</label>
+                <input type="number" id="price" name="price" required 
+                       min="0" step="0.01"
+                       value="{{ book.price }}"
+                       placeholder="0.00">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Опис</label>
+            <textarea id="description" name="description" rows="4" 
+                      placeholder="Опис книги (необов'язково)">{{ book.description or '' }}</textarea>
+        </div>
+
+        <div class="info-box info-warning">
+            <strong>ℹ️ Увага:</strong> Автор, видавництво, категорія та ISBN не можуть бути змінені після створення.
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">💾 Зберегти зміни</button>
+            <a href="{{ url_for('books') }}" class="btn btn-secondary">❌ Скасувати</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

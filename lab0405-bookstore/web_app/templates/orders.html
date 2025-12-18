@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Замовлення - Книжковий магазин{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>📋 Замовлення</h1>
+        <p class="subtitle">Всього замовлень: {{ orders|length }}</p>
+    </div>
+    <a href="{{ url_for('create_order') }}" class="btn btn-primary">➕ Створити замовлення</a>
+</div>
+
+<div class="table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Дата</th>
+                <th>Клієнт</th>
+                <th>Позицій</th>
+                <th>Кількість книг</th>
+                <th>Сума</th>
+                <th>Статус</th>
+                <th>Дії</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td><strong>#{{ order.order_id }}</strong></td>
+                <td>
+                    {{ order.order_date.strftime('%d.%m.%Y') }}
+                    <br><small class="text-muted">{{ order.order_date.strftime('%H:%M') }}</small>
+                </td>
+                <td>
+                    <strong>{{ order.customer_name }}</strong>
+                    <br><small class="text-muted">{{ order.customer_email }}</small>
+                </td>
+                <td>{{ order.items_count }}</td>
+                <td>{{ order.total_books_quantity }} шт</td>
+                <td><strong>{{ "%.2f"|format(order.total_amount) }} грн</strong></td>
+                <td>
+                    {% if order.status == 'pending' %}
+                    <span class="badge badge-warning">⏳ Очікує</span>
+                    {% elif order.status == 'processing' %}
+                    <span class="badge badge-info">🔄 В обробці</span>
+                    {% elif order.status == 'completed' %}
+                    <span class="badge badge-success">✅ Виконано</span>
+                    {% elif order.status == 'cancelled' %}
+                    <span class="badge badge-danger">❌ Скасовано</span>
+                    {% endif %}
+                </td>
+                <td class="actions">
+                    <button class="btn btn-small btn-info" 
+                            onclick="toggleDetails({{ order.order_id }})"
+                            title="Деталі">👁️</button>
+                    
+                    {% if order.status not in ['completed', 'cancelled'] %}
+                    <form method="POST" action="{{ url_for('update_order_status', order_id=order.order_id) }}" 
+                          style="display: inline;">
+                        <input type="hidden" name="status" value="completed">
+                        <button type="submit" class="btn btn-small btn-success" 
+                                title="Завершити">✅</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            <tr id="details-{{ order.order_id }}" class="order-details" style="display: none;">
+                <td colspan="8">
+                    <div class="details-content">
+                        <h4>📦 Деталі замовлення #{{ order.order_id }}</h4>
+                        <div class="details-grid">
+                            <div>
+                                <strong>Клієнт:</strong> {{ order.customer_name }}<br>
+                                <strong>Email:</strong> {{ order.customer_email }}<br>
+                                <strong>Телефон:</strong> {{ order.customer_phone or 'Не вказано' }}<br>
+                                <strong>Адреса:</strong> {{ order.customer_address or 'Не вказано' }}
+                            </div>
+                            <div>
+                                <strong>Книги в замовленні:</strong><br>
+                                {{ order.books_list or 'Інформація недоступна' }}
+                            </div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8" class="text-center text-muted">
+                    <p>📭 Замовлень поки немає</p>
+                    <a href="{{ url_for('create_order') }}" class="btn btn-primary">Створити перше замовлення</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Статистика -->
+<div class="stats-grid">
+    {% set pending_count = orders|selectattr('status', 'equalto', 'pending')|list|length %}
+    {% set processing_count = orders|selectattr('status', 'equalto', 'processing')|list|length %}
+    {% set completed_count = orders|selectattr('status', 'equalto', 'completed')|list|length %}
+    {% set cancelled_count = orders|selectattr('status', 'equalto', 'cancelled')|list|length %}
+    
+    <div class="stat-card orange">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-content">
+            <h3>{{ pending_count }}</h3>
+            <p>Очікують</p>
+        </div>
+    </div>
+    
+    <div class="stat-card blue">
+        <div class="stat-icon">🔄</div>
+        <div class="stat-content">
+            <h3>{{ processing_count }}</h3>
+            <p>В обробці</p>
+        </div>
+    </div>
+    
+    <div class="stat-card green">
+        <div class="stat-icon">✅</div>
+        <div class="stat-content">
+            <h3>{{ completed_count }}</h3>
+            <p>Виконано</p>
+        </div>
+    </div>
+    
+    <div class="stat-card red">
+        <div class="stat-icon">❌</div>
+        <div class="stat-content">
+            <h3>{{ cancelled_count }}</h3>
+            <p>Скасовано</p>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleDetails(orderId) {
+    const detailsRow = document.getElementById('details-' + orderId);
+    if (detailsRow.style.display === 'none') {
+        detailsRow.style.display = 'table-row';
+    } else {
+        detailsRow.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}
